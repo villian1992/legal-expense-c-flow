@@ -1,0 +1,1905 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>支车宝车生活权益包C端链路演示</title>
+  <style>
+    :root {
+      --bg: #f4f1ea;
+      --paper: #fffdf8;
+      --ink: #2f2a24;
+      --muted: #81766b;
+      --gold: #b8792a;
+      --gold-deep: #744509;
+      --blue: #2d65c8;
+      --orange: #ef7f3a;
+      --green: #2f9c62;
+      --red: #f04b2f;
+      --tap: 44px;
+      --phone-w: 402px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        linear-gradient(135deg, rgba(184, 121, 42, .12), transparent 34%),
+        linear-gradient(315deg, rgba(45, 101, 200, .10), transparent 38%),
+        var(--bg);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    button {
+      font: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 360px minmax(420px, 1fr);
+      gap: 30px;
+      padding: 30px;
+    }
+
+    .brief,
+    .caption {
+      position: sticky;
+      top: 30px;
+      align-self: start;
+      padding: 26px;
+      border: 1px solid rgba(116, 69, 9, .14);
+      border-radius: 24px;
+      background: rgba(255, 253, 248, .9);
+      box-shadow: 0 18px 44px rgba(98, 65, 25, .14);
+    }
+
+    .eyebrow {
+      margin: 0 0 10px;
+      color: var(--gold-deep);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .08em;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.15;
+    }
+
+    .summary {
+      margin: 16px 0 22px;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    .flow {
+      display: grid;
+      gap: 9px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .flow button {
+      width: 100%;
+      min-height: 48px;
+      display: grid;
+      grid-template-columns: 30px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      border: 1px solid transparent;
+      border-radius: 14px;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .flow button.active {
+      background: #fff1d4;
+      border-color: rgba(184, 121, 42, .28);
+    }
+
+    .no {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #f2dfba;
+      color: var(--gold-deep);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .active .no {
+      background: var(--gold);
+      color: #fff;
+    }
+
+    .flow strong {
+      display: block;
+      font-size: 14px;
+      line-height: 1.2;
+    }
+
+    .flow span span {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .tag {
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #fff;
+      color: var(--gold-deep);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .stage {
+      display: grid;
+      grid-template-columns: var(--phone-w) minmax(260px, 380px);
+      gap: 26px;
+      justify-content: center;
+      align-items: start;
+    }
+
+    .phone {
+      width: var(--phone-w);
+      height: 874px;
+      overflow: hidden;
+      border: 1px solid rgba(32, 27, 22, .14);
+      border-radius: 22px;
+      background: #f4f4f4;
+      box-shadow: 0 18px 52px rgba(34, 22, 8, .18);
+    }
+
+    .status {
+      height: 44px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 13px 24px 0;
+      background: #fff;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .nav {
+      height: 56px;
+      display: grid;
+      grid-template-columns: 30px 1fr 78px;
+      align-items: center;
+      padding: 0 17px;
+      background: #fff;
+      border-bottom: 1px solid #ececec;
+    }
+
+    .back {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .mini {
+      justify-self: end;
+      width: 74px;
+      height: 29px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      border: 1px solid #e8e8e8;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+
+    .page {
+      height: calc(100% - 100px);
+      overflow-y: auto;
+      padding-bottom: 22px;
+      background: #f4f4f4;
+      scrollbar-width: none;
+    }
+
+    .page::-webkit-scrollbar {
+      display: none;
+    }
+
+    .card {
+      margin: 14px 13px;
+      padding: 18px;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .primary-btn,
+    .ghost-btn {
+      width: 100%;
+      min-height: var(--tap);
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      border: 0;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .ghost-btn {
+      border: 1px solid #d7d9df;
+      background: #fff;
+      color: #333;
+    }
+
+    .btn-row {
+      display: grid;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .scan-page {
+      min-height: 100%;
+      padding: 28px 20px;
+      background: linear-gradient(180deg, #fff7e7 0%, #f5f6f8 54%);
+    }
+
+    .dealer {
+      padding: 20px;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 8px 24px rgba(116, 69, 9, .08);
+    }
+
+    .dealer-name {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .qr {
+      width: 206px;
+      height: 206px;
+      margin: 28px auto 16px;
+      border: 1px solid #ead8ba;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 14px 34px rgba(116, 69, 9, .12);
+    }
+
+    .qr img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 12px;
+      object-fit: contain;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .center h2 {
+      margin: 16px 0 8px;
+      font-size: 22px;
+      line-height: 1.25;
+    }
+
+    .center p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .login-page {
+      min-height: 100%;
+      padding: 142px 22px 26px;
+      background: #fff;
+    }
+
+    .login-title {
+      margin: 0 0 214px;
+      color: #7a4300;
+      text-align: center;
+      font-size: 34px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+
+    .login-actions {
+      display: grid;
+      gap: 20px;
+    }
+
+    .login-btn {
+      min-height: 57px;
+      border-radius: 999px;
+      font-size: 19px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .login-btn.alipay {
+      border: 0;
+      background: #7a4300;
+      color: #fff;
+    }
+
+    .login-btn.mobile {
+      border: 1.5px solid #7a4300;
+      background: #fff;
+      color: #7a4300;
+    }
+
+    .login-agreement {
+      display: grid;
+      grid-template-columns: 20px 1fr;
+      gap: 10px;
+      align-items: start;
+      margin: 36px 34px 0;
+      color: #111;
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .login-agreement .circle {
+      width: 18px;
+      height: 18px;
+      margin-top: 3px;
+      border: 2px solid #c9c9c9;
+      border-radius: 50%;
+    }
+
+    .login-agreement b {
+      color: #7a4300;
+      font-weight: 500;
+    }
+
+    .join-page {
+      min-height: 100%;
+      padding: 18px 13px 24px;
+      background: linear-gradient(180deg, #fff8eb 0%, #f4f4f4 42%);
+    }
+
+    .join-hero {
+      padding: 22px 18px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, #8a4d05, #b8792a);
+      color: #fff7e6;
+      box-shadow: 0 12px 28px rgba(116, 69, 9, .18);
+    }
+
+    .join-hero h2 {
+      margin: 0;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+
+    .join-hero p {
+      margin: 10px 0 0;
+      color: rgba(255, 255, 255, .82);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .join-panel {
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .join-panel h3 {
+      margin: 0 0 12px;
+      font-size: 17px;
+    }
+
+    .join-benefits {
+      display: grid;
+      gap: 10px;
+    }
+
+    .join-benefit {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 13px;
+      background: #fff8ed;
+    }
+
+    .join-benefit em {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--gold-deep);
+      font-style: normal;
+      font-weight: 900;
+    }
+
+    .join-benefit strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .join-benefit span {
+      display: block;
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .join-benefit b {
+      color: var(--orange);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .package-box {
+      position: relative;
+      overflow: hidden;
+      padding: 16px;
+      border-radius: 18px;
+      background:
+        linear-gradient(145deg, rgba(45, 101, 200, .96), rgba(79, 134, 232, .92)),
+        #2d65c8;
+      box-shadow: 0 12px 28px rgba(45, 101, 200, .18);
+    }
+
+    .package-title {
+      position: relative;
+      margin: 0 0 12px;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .package-items {
+      position: relative;
+      display: grid;
+      gap: 9px;
+    }
+
+    .package-item {
+      display: grid;
+      grid-template-columns: 34px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      min-height: 50px;
+      padding: 8px 11px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, .92);
+      box-shadow: 0 6px 14px rgba(16, 55, 125, .12);
+    }
+
+    .package-item em {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e9f1ff;
+      color: var(--blue);
+      font-style: normal;
+      font-weight: 900;
+    }
+
+    .package-item strong {
+      font-size: 14px;
+    }
+
+    .package-item b {
+      color: var(--gold-deep);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .member-hero {
+      padding: 22px 14px 26px;
+      background: linear-gradient(145deg, #f5d48c, #efbd5d 62%, #f9e7b9);
+    }
+
+    .member-card {
+      min-height: 146px;
+      padding: 26px;
+      border-radius: 25px;
+      background: rgba(255, 255, 255, .34);
+      border: 1px solid rgba(255, 255, 255, .68);
+      color: #70440f;
+    }
+
+    .member-card h2 {
+      margin: 0 0 50px;
+      font-size: 26px;
+    }
+
+    .member-name {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+    }
+
+    .modal-wrap {
+      position: relative;
+      min-height: 100%;
+    }
+
+    .mask {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 22px;
+      background: rgba(28, 24, 20, .38);
+    }
+
+    .modal {
+      width: 100%;
+      max-height: calc(100% - 44px);
+      overflow-y: auto;
+      padding: 20px;
+      border-radius: 22px;
+      background: #fffdf8;
+      box-shadow: 0 20px 50px rgba(34, 22, 8, .24);
+    }
+
+    .modal h2 {
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .modal p {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.55;
+    }
+
+    .claim-list {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .claim-item {
+      display: grid;
+      grid-template-columns: 30px 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px;
+      border-radius: 13px;
+      background: #fff4e6;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .claim-item.main {
+      background: #e9f1ff;
+    }
+
+    .claim-item em {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--blue);
+      font-style: normal;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .claim-item span:last-child {
+      color: var(--orange);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .agreement {
+      display: grid;
+      grid-template-columns: 18px 1fr;
+      gap: 8px;
+      align-items: start;
+      margin: 14px 0 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+
+    .check {
+      width: 16px;
+      height: 16px;
+      display: grid;
+      place-items: center;
+      margin-top: 1px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+    }
+
+    .upload-box {
+      display: grid;
+      grid-template-columns: 1fr;
+      place-items: center;
+      gap: 8px;
+      margin: 14px 0;
+      min-height: 128px;
+      padding: 18px 12px;
+      border: 1.5px dashed #f0b86e;
+      border-radius: 14px;
+      background: #fff8ed;
+      text-align: center;
+    }
+
+    .upload-icon {
+      width: 46px;
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: #fff;
+      color: var(--orange);
+      font-size: 28px;
+      font-weight: 900;
+      line-height: 1;
+      box-shadow: 0 4px 12px rgba(239, 127, 58, .14);
+    }
+
+    .upload-box strong {
+      display: block;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .upload-box span:not(.upload-icon):not(.upload-status) {
+      display: block;
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .upload-status {
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #fff0df;
+      color: #b25a12;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .invoice-guide {
+      margin: -6px 0 12px;
+      padding: 12px;
+      border-radius: 14px;
+      background: #fff;
+      border: 1px solid #edf0f5;
+    }
+
+    .invoice-guide-title {
+      margin-bottom: 10px;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .invoice-good {
+      display: grid;
+      gap: 10px;
+    }
+
+    .invoice-image {
+      overflow: hidden;
+      border-radius: 10px;
+      border: 1px solid #dfe5ee;
+      background: #f8fafc;
+    }
+
+    .invoice-image img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .invoice-tips {
+      display: grid;
+      gap: 5px;
+      grid-template-columns: 1fr 1fr 1fr;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+
+    .invoice-tips li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #333;
+      font-weight: 800;
+    }
+
+    .invoice-tips li::before {
+      content: "✓";
+      width: 17px;
+      height: 17px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #3f74e8;
+      color: #fff;
+      font-size: 11px;
+      font-weight: 900;
+      flex: 0 0 auto;
+    }
+
+    .bad-samples {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-top: 10px;
+    }
+
+    .bad-sample {
+      overflow: hidden;
+      border-radius: 9px;
+      background: #eee;
+      border: 1px solid #e0e0e0;
+    }
+
+    .bad-preview {
+      height: 48px;
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, .8), rgba(230, 232, 236, .8)),
+        repeating-linear-gradient(90deg, rgba(80, 90, 110, .08) 0 1px, transparent 1px 18px);
+      position: relative;
+    }
+
+    .bad-sample.cut .bad-preview::after {
+      content: "";
+      position: absolute;
+      right: -16px;
+      top: -10px;
+      width: 38px;
+      height: 70px;
+      background: #fff;
+      transform: rotate(10deg);
+    }
+
+    .bad-sample.blur .bad-preview {
+      filter: blur(1.4px);
+    }
+
+    .bad-sample.glare .bad-preview::after {
+      content: "";
+      position: absolute;
+      right: 6px;
+      top: 0;
+      width: 34px;
+      height: 58px;
+      background: rgba(255, 255, 255, .86);
+      transform: skewX(-14deg);
+    }
+
+    .bad-label {
+      height: 28px;
+      display: grid;
+      place-items: center;
+      background: #b9b9b9;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .section {
+      margin: -18px 0 0;
+      padding: 23px 13px;
+      border-radius: 28px 28px 0 0;
+      background: #fffdf8;
+    }
+
+    .section-title {
+      margin: 0 0 18px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .benefit-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .benefit {
+      min-height: 124px;
+      padding: 17px;
+      border-radius: 16px;
+      background: #fff3d9;
+      color: var(--gold-deep);
+      position: relative;
+    }
+
+    .benefit.primary {
+      min-height: 274px;
+      background: linear-gradient(160deg, #de7a4b, #d46735);
+      color: #fff7e0;
+    }
+
+    .benefit h3 {
+      margin: 0;
+      font-size: 19px;
+    }
+
+    .big {
+      margin-top: 18px;
+      font-size: 36px;
+      font-weight: 900;
+    }
+
+    .pill {
+      position: absolute;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      min-height: var(--tap);
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 18px;
+      background: #fff4d5;
+      color: var(--gold-deep);
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .rights-tabs {
+      height: 74px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      background: #fff;
+      border-bottom: 1px solid #eee;
+    }
+
+    .rights-tab {
+      position: relative;
+      text-align: center;
+      color: #999;
+      font-size: 21px;
+      font-weight: 900;
+    }
+
+    .rights-tab.active {
+      color: #333;
+    }
+
+    .rights-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -13px;
+      width: 28px;
+      height: 5px;
+      border-radius: 999px;
+      background: #f2d36c;
+      transform: translateX(-50%);
+    }
+
+    .filters {
+      height: 58px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 0 17px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .filter {
+      min-width: 88px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      background: #f6f6f6;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    .filter.active {
+      background: #f9e497;
+      color: var(--gold-deep);
+    }
+
+    .coupon-list {
+      padding: 14px 13px 24px;
+    }
+
+    .coupon-group {
+      position: relative;
+      margin-bottom: 13px;
+      padding: 16px 16px 18px;
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .coupon-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .coupon-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+
+    .ali {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #2d74ff;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    .merge {
+      color: var(--gold-deep);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .ticket {
+      position: relative;
+      min-height: 86px;
+      display: grid;
+      grid-template-columns: 112px 1fr;
+      border: 1px solid #fac9c4;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff0f1;
+    }
+
+    .ticket + .ticket {
+      margin-top: 9px;
+    }
+
+    .ticket.insurance {
+      background: #eef4ff;
+      border-color: #b9ceff;
+    }
+
+    .ticket.virtual {
+      background: #fff7e8;
+      border-color: #f3dbad;
+    }
+
+    .ticket-value {
+      display: grid;
+      place-items: center;
+      border-right: 1px dashed #f6c3be;
+      color: #ef483f;
+      font-size: 13px;
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .ticket.insurance .ticket-value {
+      color: var(--blue);
+      border-right-color: #b9ceff;
+    }
+
+    .ticket.virtual .ticket-value {
+      color: var(--gold);
+      border-right-color: #f0d7a8;
+    }
+
+    .ticket-value strong {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .ticket.insurance .ticket-value strong {
+      font-size: 24px;
+    }
+
+    .ticket-copy {
+      display: grid;
+      align-content: center;
+      padding: 11px 42px 11px 22px;
+    }
+
+    .ticket-copy strong {
+      color: #111;
+      font-size: 17px;
+      line-height: 1.25;
+    }
+
+    .ticket-copy span {
+      margin-top: 7px;
+      color: #999;
+      font-size: 14px;
+    }
+
+    .badge {
+      position: absolute;
+      top: 0;
+      right: 0;
+      padding: 5px 9px;
+      border-radius: 0 7px 0 9px;
+      background: var(--red);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .ticket.insurance .badge {
+      background: var(--blue);
+    }
+
+    .ticket.virtual .badge {
+      background: #d89b32;
+    }
+
+    .status-card {
+      padding: 18px 17px;
+      border-top: 6px solid #9fbdff;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .status-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #edf0f5;
+    }
+
+    .status-head h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .state {
+      padding: 5px 8px;
+      border-radius: 999px;
+      background: #e4f5eb;
+      color: #1d7f4d;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .amount {
+      padding: 18px 0 16px;
+      text-align: center;
+    }
+
+    .amount span {
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .amount strong {
+      display: block;
+      margin-top: 8px;
+      color: var(--green);
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .row strong {
+      color: var(--ink);
+      text-align: right;
+    }
+
+    .notice {
+      margin-top: 14px;
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: #fff4e6;
+      color: #8a4f12;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .sms-shell {
+      min-height: 100%;
+      padding: 18px 13px;
+      background: #f4f4f4;
+    }
+
+    .sms-time {
+      margin: 12px 0 16px;
+      color: #999;
+      text-align: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sms-card {
+      padding: 14px;
+      border-radius: 16px;
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .04);
+    }
+
+    .sms-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #eef0f4;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .sms-logo {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      font-size: 13px;
+    }
+
+    .sms-body {
+      margin: 12px 0 0;
+      color: #333;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+
+    .sms-body strong {
+      color: var(--gold-deep);
+    }
+
+    .form {
+      display: grid;
+      gap: 10px;
+    }
+
+    .field {
+      padding: 9px 0;
+      border-bottom: 1px solid #eceff3;
+    }
+
+    .field label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .field strong,
+    .field input {
+      width: 100%;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--ink);
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .platform-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .platform {
+      min-height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #d7d9df;
+      border-radius: 999px;
+      background: #fff;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .platform.active {
+      border-color: var(--blue);
+      background: #e9f1ff;
+      color: #2459ba;
+    }
+
+    .shot {
+      margin-top: 12px;
+      overflow: hidden;
+      border: 1px solid #dce5f6;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .shot-head {
+      display: flex;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: #e9f1ff;
+      color: #2459ba;
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .shot-body {
+      max-height: 460px;
+      overflow: auto;
+    }
+
+    .shot img {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .shot-meta {
+      padding: 10px 12px 12px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .timeline {
+      display: grid;
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 24px 1fr;
+      gap: 12px;
+      min-height: 58px;
+      color: var(--muted);
+    }
+
+    .dot {
+      width: 14px;
+      height: 14px;
+      margin-top: 4px;
+      border-radius: 50%;
+      background: #d5d9df;
+      position: relative;
+    }
+
+    .timeline-item:not(:last-child) .dot::after {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 14px;
+      width: 2px;
+      height: 52px;
+      background: #d5d9df;
+    }
+
+    .timeline-item.done .dot,
+    .timeline-item.done .dot::after {
+      background: var(--green);
+    }
+
+    .timeline-item.current .dot {
+      background: var(--orange);
+      box-shadow: 0 0 0 6px rgba(239, 127, 58, .16);
+    }
+
+    .timeline strong {
+      display: block;
+      color: var(--ink);
+      font-size: 14px;
+    }
+
+    .timeline span {
+      display: block;
+      margin-top: 4px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .caption h2 {
+      margin: 0 0 12px;
+      font-size: 24px;
+    }
+
+    .caption p,
+    .caption dd {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .caption dl {
+      display: grid;
+      gap: 12px;
+      margin: 0;
+    }
+
+    .caption dt {
+      color: var(--gold-deep);
+      font-size: 13px;
+      font-weight: 900;
+    }
+
+    .demo-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(116, 69, 9, .12);
+    }
+
+    .demo-actions button {
+      border: 1px solid rgba(116, 69, 9, .18);
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #fff7e8;
+      color: var(--gold-deep);
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    body.embed {
+      background: transparent;
+    }
+
+    body.embed .shell {
+      min-height: auto;
+      display: block;
+      padding: 0;
+    }
+
+    body.embed .brief,
+    body.embed .caption {
+      display: none;
+    }
+
+    body.embed .stage {
+      display: block;
+    }
+
+    body.embed .phone {
+      width: 402px;
+      height: 874px;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    body.embed.full .phone {
+      height: auto;
+      min-height: 1900px;
+      overflow: visible;
+    }
+
+    body.embed.full .page {
+      height: auto;
+      overflow: visible;
+    }
+
+    body.embed.full .shot-body {
+      max-height: none;
+      overflow: visible;
+    }
+
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: 1fr;
+        padding: 18px;
+      }
+
+      .brief,
+      .caption {
+        position: static;
+      }
+
+      .stage {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <aside class="brief">
+      <p class="eyebrow">支车宝会员小程序 · 车生活权益包链路</p>
+      <h1>车生活权益包领取与理赔流程</h1>
+      <p class="summary">车主入会后领取门店赠送的“车生活权益包”，其中包含“法律援助权益包”和其他会员权益。法律援助权益包由灵犀协助完成底层保险投保，后续若发生约定案由并产生律师费、诉讼费、鉴定费等法律费用，车主可在小程序发起理赔并获得保险赔偿。</p>
+      <ol class="flow" id="flowNav"></ol>
+    </aside>
+
+    <section class="stage">
+      <div class="phone">
+        <div class="status">
+          <span>9:19</span>
+          <span>▦ ︶ ▰</span>
+        </div>
+        <div class="nav">
+          <span class="back">‹</span>
+          <span class="title" id="phoneTitle">扫码入会</span>
+          <span class="mini">••• ◎</span>
+        </div>
+        <div class="page" id="phonePage"></div>
+      </div>
+      <article class="caption" id="caption"></article>
+    </section>
+  </main>
+
+  <template id="tpl-scan">
+    <div class="scan-page">
+      <div class="dealer">
+        <div class="dealer-name"><span class="logo">4S</span><span>杭州灵犀宝马中心</span></div>
+        <div class="qr"><img src="./门店会员二维码.png" alt="门店会员二维码"></div>
+        <div class="center">
+          <h2>扫描门店二维码</h2>
+          <p>车主使用微信扫描二维码，进入支车宝会员服务注册页面，本次可领取车生活权益包。</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="package-box" style="margin-bottom:8px;">
+          <h3 class="package-title">车生活权益包</h3>
+          <div class="package-items">
+            <div class="package-item"><em>爱</em><strong>爱奇艺会员体验券</strong><b>3天</b></div>
+            <div class="package-item"><em>网</em><strong>网易云音乐会员</strong><b>7天</b></div>
+            <div class="package-item"><em>腾</em><strong>腾讯视频体验券</strong><b>3天</b></div>
+          </div>
+        </div>
+        <div class="claim-list">
+          <div class="claim-item main"><em>援</em><strong>法律援助权益包</strong><span>赠送</span></div>
+        </div>
+        <button class="primary-btn" data-go="register">扫码进入</button>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-register">
+    <div class="login-page">
+      <h2 class="login-title">登录支车宝会员服务</h2>
+      <div class="login-actions">
+        <button class="login-btn alipay" data-go="join-member">支付宝用户快速登录</button>
+        <button class="login-btn mobile" data-go="join-member">手机号登录</button>
+      </div>
+      <div class="login-agreement">
+        <span class="circle"></span>
+        <span>已阅读并同意 <b>《用户协议》</b> 和 <b>《隐私协议》</b>、<b>《车生活权益包说明》</b> 和 <b>《法律援助权益包说明》</b>。</span>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-join-member">
+    <div class="join-page">
+      <div class="join-hero">
+        <h2>加入支车宝会员</h2>
+        <p>加入后可领取门店赠送的车生活权益包，并同步获得法律援助权益包。</p>
+      </div>
+      <div class="join-panel">
+        <h3>本次可领取权益</h3>
+        <div class="join-benefits">
+          <div class="package-box">
+            <h3 class="package-title">车生活权益包</h3>
+            <div class="package-items">
+              <div class="package-item"><em>爱</em><strong>爱奇艺会员体验券</strong><b>3天</b></div>
+              <div class="package-item"><em>网</em><strong>网易云音乐会员</strong><b>7天</b></div>
+              <div class="package-item"><em>腾</em><strong>腾讯视频体验券</strong><b>3天</b></div>
+            </div>
+          </div>
+          <div class="join-benefit"><em>援</em><div><strong>法律援助权益包</strong><span>随会员入会赠送</span></div><b>赠险</b></div>
+        </div>
+      </div>
+      <div class="join-panel">
+        <h3>会员信息</h3>
+        <div class="row"><span>会员手机号</span><strong>130****3492</strong></div>
+        <div class="row"><span>关联门店</span><strong>杭州灵犀宝马中心</strong></div>
+        <div class="row"><span>服务车辆</span><strong>宝马3系 325Li M运动套装</strong></div>
+        <div class="btn-row"><button class="primary-btn" data-go="claim-modal">加入会员并领取权益包</button></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-claim-modal">
+    <div class="modal-wrap">
+      <div class="member-hero">
+        <div class="member-card">
+          <h2>支车宝会员中心</h2>
+          <div class="member-name"><span>李*彬</span><span>个人信息 ›</span></div>
+        </div>
+      </div>
+      <div class="section">
+        <div class="section-title"><span>专属福利</span><span style="color:#999;font-size:17px;">显示 ◉</span></div>
+        <div class="benefit-grid">
+          <div class="benefit primary">
+            <h3>通用权益</h3>
+            <div class="big">4.00</div>
+            <button class="pill">查看更多</button>
+          </div>
+          <div class="benefit">
+            <h3>我的权益</h3>
+            <div class="big" style="font-size:30px;color:#a26117;">8项</div>
+            <p style="margin:8px 0 0;color:#9b641d;font-weight:800;">车生活权益包待领取</p>
+          </div>
+        </div>
+      </div>
+      <div class="mask">
+        <div class="modal">
+          <h2>车生活权益包待领取</h2>
+          <p>本次优先领取车生活权益包，同时获得法律援助权益包。</p>
+          <div class="package-box" style="margin-bottom:8px;">
+            <h3 class="package-title">车生活权益包</h3>
+            <div class="package-items">
+              <div class="package-item"><em>爱</em><strong>爱奇艺会员体验券</strong><b>3天</b></div>
+              <div class="package-item"><em>网</em><strong>网易云音乐会员</strong><b>7天</b></div>
+              <div class="package-item"><em>腾</em><strong>腾讯视频体验券</strong><b>3天</b></div>
+            </div>
+          </div>
+          <div class="claim-list">
+            <div class="claim-item main"><em>援</em><strong>法律援助权益包</strong><span>赠送</span></div>
+          </div>
+          <button class="primary-btn" data-go="confirm-policy">一键领取</button>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-confirm-policy">
+    <div class="join-page">
+      <div class="join-hero">
+        <h2>确认法律援助权益包</h2>
+        <p>该权益包随车生活权益包赠送。灵犀将基于你的会员、实名和车辆信息协助完成底层保障配置，具体保障以保单载明为准。</p>
+      </div>
+      <div class="join-panel">
+        <h3>权益包信息</h3>
+        <div class="row"><span>所属礼包</span><strong>车生活权益包</strong></div>
+        <div class="row"><span>权益名称</span><strong>法律援助权益包</strong></div>
+        <div class="row"><span>投保协助方</span><strong>灵犀</strong></div>
+        <div class="row"><span>被保险人</span><strong>李*彬</strong></div>
+        <div class="row"><span>保险类型</span><strong>法律费用保险</strong></div>
+        <div class="row"><span>保障说明</span><strong>以权益包说明及保单为准</strong></div>
+        <div class="row"><span>保险期间</span><strong>一年，以保单为准</strong></div>
+        <div class="notice">法律援助权益包的底层保障范围包括律师代理费、诉讼费、鉴定费等法律费用，具体投保项目、免赔额和责任限额以保险单载明为准。</div>
+        <div class="agreement"><span class="check">✓</span><span>我确认领取法律援助权益包，并授权灵犀协助提交底层保障所需信息。</span></div>
+        <div class="btn-row"><button class="primary-btn" data-go="home">确认领取法律援助权益包</button></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-home">
+    <div class="member-hero">
+      <div class="member-card">
+        <h2>支车宝会员中心</h2>
+        <div class="member-name"><span>李*彬</span><span>个人信息 ›</span></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title"><span>专属福利</span><span style="color:#999;font-size:17px;">显示 ◉</span></div>
+      <div class="benefit-grid">
+        <div class="benefit primary">
+          <h3>通用权益</h3>
+          <div class="big">4.00</div>
+          <button class="pill">查看更多</button>
+        </div>
+        <div class="benefit">
+          <h3>我的权益</h3>
+          <div class="big" style="font-size:30px;color:#a26117;">8项</div>
+          <p style="margin:8px 0 0;color:#9b641d;font-weight:800;">车生活权益包已领取</p>
+          <button class="pill" data-go="rights">查看更多</button>
+        </div>
+        <div class="benefit">
+          <h3>理赔服务</h3>
+          <div class="big" style="font-size:30px;color:#a26117;">暂无</div>
+          <p style="margin:8px 0 0;color:#9b641d;font-weight:800;">暂无理赔中</p>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-rights">
+    <div>
+      <div class="rights-tabs"><div class="rights-tab active">我的卡券</div><div class="rights-tab">我的礼包</div></div>
+      <div class="filters"><div class="filter">全部</div><div class="filter active">未使用</div><div class="filter">待领取</div><div class="filter">已使用</div></div>
+      <div class="coupon-list">
+        <div class="coupon-group">
+          <div class="coupon-head"><div class="coupon-brand"><span class="ali">车</span><span>车生活权益包</span></div><div class="merge">共5张</div></div>
+          <div class="package-box">
+            <div class="package-items">
+              <div class="package-item"><em>爱</em><strong>爱奇艺会员体验券</strong><b>3天</b></div>
+              <div class="package-item"><em>网</em><strong>网易云音乐会员</strong><b>7天</b></div>
+              <div class="package-item"><em>腾</em><strong>腾讯视频体验券</strong><b>3天</b></div>
+            </div>
+          </div>
+        </div>
+        <div class="coupon-group">
+          <div class="coupon-head"><div class="coupon-brand"><span class="ali">援</span><span>法律援助权益包</span></div><div class="merge">保障中</div></div>
+          <div class="ticket insurance" data-go="active">
+            <div class="ticket-value"><span>法律<br><strong>援助</strong></span></div>
+            <div class="ticket-copy"><strong>法律援助权益包</strong><span>法律费用保障 · 可发起理赔</span></div>
+            <span class="badge">已领取</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-active">
+    <div class="card">
+      <div class="status-card">
+        <div class="status-head"><h2>法律援助权益包</h2><span class="state">保障中</span></div>
+        <div class="row"><span>被保险人</span><strong>李*彬</strong></div>
+        <div class="row"><span>保险期间</span><strong>2026-05-21 至 2027-05-20</strong></div>
+        <div class="row"><span>保障费用</span><strong>律师费 / 诉讼费 / 鉴定费</strong></div>
+        <div class="row"><span>服务律师</span><strong>通过指定法律服务机构选用</strong></div>
+        <div class="notice">若发生权益包底层保单约定案由，并因参加或准备参加诉讼、仲裁产生法律费用，可发起理赔申请。</div>
+        <div class="btn-row"><button class="primary-btn" data-go="ready">发起理赔</button></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-sms">
+    <div class="sms-shell">
+      <div class="sms-time">2026年06月02日 09:28</div>
+      <div class="sms-card">
+        <div class="sms-brand"><span class="sms-logo">信</span><span>短信提醒</span></div>
+        <p class="sms-body">【支车宝】尊敬的客户，你的法律援助权益包可发起理赔申请。请前往微信搜索“支车宝”小程序，补充案件材料和费用凭证。</p>
+      </div>
+      <div class="btn-row"><button class="primary-btn" data-go="ready">去申请理赔</button></div>
+    </div>
+  </template>
+
+  <template id="tpl-ready">
+    <div class="card">
+      <div class="status-card">
+        <div class="status-head"><h2>可发起理赔</h2><span class="state" style="background:#ffe7e2;color:#ce3b24;">待申请</span></div>
+        <div class="amount"><span>本次申请赔偿费用</span><strong>¥6,800.00</strong></div>
+        <div class="row"><span>律师代理费</span><strong>¥5,000.00</strong></div>
+        <div class="row"><span>诉讼费</span><strong>¥1,200.00</strong></div>
+        <div class="row"><span>鉴定费</span><strong>¥600.00</strong></div>
+        <div class="notice">本次争议场景可能涉及法律援助权益包底层保单约定案由，请提交身份证明、案件材料和费用凭证，由保险公司审核是否属于保险责任。</div>
+        <div class="btn-row"><button class="primary-btn" data-go="claim">发起理赔</button></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-claim">
+    <div>
+      <div class="card">
+        <h3 style="margin:0 0 14px;font-size:17px;">理赔申请</h3>
+        <div class="form">
+          <div class="field"><label>保单号</label><strong>PICC-LF-202605210001</strong></div>
+          <div class="field"><label>案由说明</label><strong>车辆服务合同争议，准备通过诉讼解决</strong></div>
+          <div class="field"><label>申请赔偿金额</label><strong>¥6,800.00</strong></div>
+          <div class="upload-box">
+            <span class="upload-icon">+</span>
+            <strong>上传身份证明</strong>
+            <span>点击添加图片，用于确认被保险人身份</span>
+            <span class="upload-status">未上传</span>
+          </div>
+          <div class="invoice-guide">
+            <div class="invoice-guide-title">理赔材料清单</div>
+            <ul class="invoice-tips">
+              <li>身份证明</li>
+              <li>案件材料</li>
+              <li>费用凭证</li>
+            </ul>
+          </div>
+          <div class="field"><label>案件材料</label><strong>受理通知书、判决书、调解书、仲裁文书或和解协议</strong></div>
+          <div class="field"><label>费用凭证</label><strong>律师费、诉讼费、鉴定费等支付凭证</strong></div>
+        </div>
+      </div>
+      <div class="card">
+        <h3 style="margin:0 0 12px;font-size:17px;">赔偿账户</h3>
+        <div class="row"><span>支付宝账户</span><strong>130****3492</strong></div>
+        <div class="row"><span>实名校验</span><strong>李*彬</strong></div>
+        <div class="btn-row"><button class="primary-btn" data-go="review">提交理赔申请</button></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-review">
+    <div class="card">
+      <h3 style="margin:0 0 14px;font-size:17px;">理赔进度</h3>
+      <div class="timeline">
+        <div class="timeline-item done"><span class="dot"></span><div><strong>已提交理赔申请</strong><span>2026-06-02 10:24</span></div></div>
+        <div class="timeline-item current"><span class="dot"></span><div><strong>材料确认中</strong><span>正在确认案由、法律费用和材料完整性</span></div></div>
+        <div class="timeline-item"><span class="dot"></span><div><strong>保险公司审核</strong><span>材料完整后进入责任核定</span></div></div>
+      </div>
+      <div class="btn-row"><button class="primary-btn" data-go="insurer-review">查看申请详情</button></div>
+    </div>
+  </template>
+
+  <template id="tpl-insurer-review">
+    <div class="card">
+      <h3 style="margin:0 0 14px;font-size:17px;">保险公司审核</h3>
+      <div class="timeline">
+        <div class="timeline-item done"><span class="dot"></span><div><strong>材料已确认</strong><span>案件材料和费用凭证已补齐</span></div></div>
+        <div class="timeline-item current"><span class="dot"></span><div><strong>责任核定中</strong><span>审核是否属于保险责任，是否存在责任免除</span></div></div>
+        <div class="timeline-item"><span class="dot"></span><div><strong>赔付处理</strong><span>审核通过后按责任限额核定赔偿金额</span></div></div>
+      </div>
+      <div class="notice">保险公司会核对保险期间、约定案由、费用类型、责任限额、免赔额以及条款责任免除情形。</div>
+      <div class="btn-row"><button class="primary-btn" data-go="paying">查看理赔详情</button></div>
+    </div>
+  </template>
+
+  <template id="tpl-paying">
+    <div class="card">
+      <div class="status-card">
+        <div class="status-head"><h2>赔付处理中</h2><span class="state">处理中</span></div>
+        <div class="amount"><span>核定赔偿金额</span><strong>¥6,800.00</strong></div>
+        <div class="row"><span>赔偿方式</span><strong>赔付至实名账户</strong></div>
+        <div class="row"><span>赔偿账户</span><strong>支付宝 130****3492</strong></div>
+        <div class="notice">赔偿金额在每次事故责任限额和累计责任限额内核定，具体以保险公司最终审核结果为准。</div>
+        <div class="btn-row"><button class="primary-btn" data-go="paid">查看赔付详情</button></div>
+      </div>
+    </div>
+  </template>
+
+  <template id="tpl-paid">
+    <div class="card">
+      <div class="status-card">
+        <div class="status-head"><h2>赔偿已到账</h2><span class="state">已完成</span></div>
+        <div class="amount"><span>本次赔偿金额</span><strong>¥6,800.00</strong></div>
+        <div class="row"><span>到账账户</span><strong>支付宝 130****3492</strong></div>
+        <div class="row"><span>完成时间</span><strong>2026-06-05 15:30</strong></div>
+        <div class="row"><span>权益状态</span><strong>后续可按条款继续申请</strong></div>
+        <div class="btn-row"><button class="ghost-btn" data-go="active">返回权益详情</button></div>
+      </div>
+    </div>
+  </template>
+
+  <script>
+    const pages = [
+      { id: "scan", no: "01", title: "扫码入会", tag: "二维码", nav: "门店二维码", sub: "扫码进入", tpl: "tpl-scan", captionTitle: "门店二维码", caption: "二维码作为独立入口页，车主扫描后进入支车宝会员注册页面。", points: [["用户感知", "入会后可领取车生活权益包。"], ["后台动作", "门店、会员、车辆和权益包活动关系建立。"]] },
+      { id: "register", no: "02", title: "登录", tag: "注册", nav: "注册会员", sub: "权益授权", tpl: "tpl-register", captionTitle: "注册会员", caption: "注册页参考现有登录页样式，并在协议区增加《车生活权益包说明》和《法律援助权益包说明》。", points: [["登录方式", "支付宝快速登录或手机号登录。"], ["协议", "用户协议、隐私协议、车生活权益包说明、法律援助权益包说明。"]] },
+      { id: "join-member", no: "03", title: "加入会员", tag: "入会", nav: "加入会员", sub: "确认权益包", tpl: "tpl-join-member", captionTitle: "加入会员", caption: "用户登录后进入加入会员确认页，确认门店、车辆和本次车生活权益包。", points: [["用户动作", "点击加入会员并领取车生活权益包。"], ["结果", "进入首页权益包领取弹窗。"]] },
+      { id: "claim-modal", no: "04", title: "会员服务", tag: "领取", nav: "首页领取弹窗", sub: "领取车生活权益包", tpl: "tpl-claim-modal", captionTitle: "首页权益包领取", caption: "入会后首页弹出车生活权益包领取页，车主点击一键领取。", points: [["主展示", "车生活权益包。"], ["包内权益", "爱奇艺会员、网易云音乐、腾讯视频等。"]] },
+      { id: "confirm-policy", no: "05", title: "权益确认", tag: "确认", nav: "权益包确认（待确认）", sub: "法律援助权益包", tpl: "tpl-confirm-policy", captionTitle: "确认法律援助权益包", caption: "待确认是否需要此环节。页面明确法律援助权益包随车生活权益包赠送，底层保障由灵犀协助配置。", points: [["C端包装", "用户领取的是车生活权益包。"], ["底层保障", "法律援助权益包对应法律费用保障。"]] },
+      { id: "home", no: "06", title: "会员服务", tag: "首页", nav: "会员首页", sub: "权益包已领取", tpl: "tpl-home", captionTitle: "会员首页", caption: "领取后首页展示车生活权益包状态和理赔服务入口。", points: [["用户感知", "车生活权益包已领取，法律援助权益包保障中。"], ["下一步", "从我的权益查看法律援助权益包详情。"]] },
+      { id: "rights", no: "07", title: "我的权益", tag: "列表", nav: "我的权益列表", sub: "车生活权益优先", tpl: "tpl-rights", captionTitle: "我的权益列表", caption: "车生活权益包优先展示，包内直接列出爱奇艺、网易云、腾讯视频等权益。法律援助权益包保持独立卡券入口。", points: [["主展示", "车生活权益包。"], ["独立权益", "法律援助权益包，保障中。"]] },
+      { id: "active", no: "08", title: "法律援助权益包", tag: "保障中", nav: "权益包详情", sub: "可发起理赔", tpl: "tpl-active", captionTitle: "法律援助权益包详情", caption: "详情页展示保障期间、法律费用范围和理赔入口，不露出具体保障金额。", points: [["保障责任", "约定案由导致参加或准备参加诉讼、仲裁产生的法律费用。"], ["费用范围", "律师费、诉讼费、鉴定费等。"]] },
+      { id: "sms", no: "09", title: "短信提醒", tag: "通知", nav: "短信提醒", sub: "可发起理赔", tpl: "tpl-sms", captionTitle: "短信提醒", caption: "当用户出现可理赔场景后，通过短信引导回到支车宝小程序补充材料。", points: [["短信抬头", "支车宝。"], ["用户动作", "从短信回到支车宝小程序。"]] },
+      { id: "ready", no: "10", title: "理赔入口", tag: "待申请", nav: "可发起理赔", sub: "法律费用场景", tpl: "tpl-ready", captionTitle: "理赔入口", caption: "后续发生符合约定案由的法律费用场景后，用户从法律援助权益包进入理赔。", points: [["触发原因", "法律援助权益包底层保障责任场景。"], ["用户感知", "发起理赔并申请赔偿。"]] },
+      { id: "claim", no: "11", title: "理赔申请", tag: "申请", nav: "提交理赔材料", sub: "上传证明", tpl: "tpl-claim", captionTitle: "理赔申请", caption: "材料按条款要求组织，重点是身份证明、案件法律文书、和解协议或费用凭证。", points: [["材料", "身份证明、案件材料、费用凭证。"], ["注意", "自行聘请律师通常需保险人书面同意。"]] },
+      { id: "review", no: "12", title: "理赔进度", tag: "确认中", nav: "材料确认中", sub: "平台确认", tpl: "tpl-review", captionTitle: "材料确认", caption: "提交后进入材料确认，再流转到保险公司责任核定。", points: [["用户动作", "等待补充材料通知或审核结果。"], ["平台动作", "确认材料完整性。"]] },
+      { id: "insurer-review", no: "13", title: "保险审核", tag: "核赔", nav: "保险审核", sub: "责任核定", tpl: "tpl-insurer-review", captionTitle: "保险公司审核", caption: "保险公司核定是否属于保险责任，是否存在责任免除，费用是否在责任限额内。", points: [["审核重点", "保险期间、案由、费用类型、责任免除。"], ["结果", "通过后进入赔付处理。"]] },
+      { id: "paying", no: "14", title: "赔付处理中", tag: "赔付", nav: "赔付处理中", sub: "等待到账", tpl: "tpl-paying", captionTitle: "赔付处理中", caption: "新链路中车主是理赔发起方和赔偿接收方，C端直接显示赔偿处理进度。", points: [["赔偿对象", "车主。"], ["金额", "在每次事故和累计责任限额内核定。"]] },
+      { id: "paid", no: "15", title: "赔偿完成", tag: "完成", nav: "赔偿到账", sub: "流程完成", tpl: "tpl-paid", captionTitle: "赔偿到账", caption: "最终展示赔偿到账金额、到账账户、完成时间和权益状态。", points: [["闭环", "领取车生活权益包、确认法律援助权益包、保障生效、发起理赔、赔偿到账。"], ["业务口径", "C端包装为权益包服务，底层为保险理赔赔偿。"]] }
+    ];
+
+    const platformData = {
+      dongchedi: ["身份证明材料", ""],
+      autohome: ["案件受理材料", ""],
+      yiche: ["法律费用凭证", ""],
+      pcauto: ["和解或裁判文书", ""],
+      chezhu: ["律师代理协议", ""],
+      other: ["其他补充材料", ""]
+    };
+
+    const pageMap = new Map(pages.map((page) => [page.id, page]));
+    const nav = document.getElementById("flowNav");
+    const phoneTitle = document.getElementById("phoneTitle");
+    const phonePage = document.getElementById("phonePage");
+    const caption = document.getElementById("caption");
+
+    function renderNav(activeId) {
+      nav.innerHTML = pages.map((page) => `
+        <li><button class="${page.id === activeId ? "active" : ""}" data-go="${page.id}">
+          <span class="no">${page.no}</span>
+          <span><strong>${page.nav}</strong><span>${page.sub}</span></span>
+          <span class="tag">${page.tag}</span>
+        </button></li>
+      `).join("");
+    }
+
+    function renderCaption(page) {
+      caption.innerHTML = `
+        <h2>${page.captionTitle}</h2>
+        <p>${page.caption}</p>
+        <dl>${page.points.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join("")}</dl>
+        ${page.actions ? `<div class="demo-actions">${page.actions.map(([label, target]) => `<button data-go="${target}">${label}</button>`).join("")}</div>` : ""}
+      `;
+    }
+
+    function renderShot(key = "dongchedi") {
+      const [title, src] = platformData[key] || platformData.dongchedi;
+      const t = document.getElementById("platformTitle");
+      const s = document.getElementById("platformShot");
+      if (!t || !s) return;
+      t.textContent = title;
+      s.innerHTML = `<img src="${src}" alt="${title}"><div class="shot-meta">系统已自动截取页面信息，车主无需上传截图。</div>`;
+    }
+
+    function go(id) {
+      const page = pageMap.get(id) || pageMap.get("scan");
+      phoneTitle.textContent = page.title;
+      phonePage.innerHTML = document.getElementById(page.tpl).innerHTML;
+      phonePage.scrollTop = 0;
+      renderNav(page.id);
+      renderCaption(page);
+      if (page.id === "claim") renderShot("dongchedi");
+      history.replaceState(null, "", `#${page.id}`);
+    }
+
+    document.addEventListener("click", (event) => {
+      const platform = event.target.closest("[data-platform]");
+      if (platform) {
+        document.querySelectorAll(".platform").forEach((chip) => chip.classList.remove("active"));
+        platform.classList.add("active");
+        renderShot(platform.dataset.platform);
+        return;
+      }
+      const target = event.target.closest("[data-go]");
+      if (target) go(target.dataset.go);
+    });
+
+    if (new URLSearchParams(location.search).get("embed") === "1") {
+      document.body.classList.add("embed");
+    }
+    if (new URLSearchParams(location.search).get("full") === "1") {
+      document.body.classList.add("full");
+    }
+    go(location.hash.replace("#", "") || "scan");
+  </script>
+</body>
+</html>
